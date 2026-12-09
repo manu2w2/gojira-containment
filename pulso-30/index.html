@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171526">
+<meta name="description" content="Un arcade de reflejos: carga el reactor en 30 segundos.">
+<title>Pulso 30 · Arcade de reflejos</title>
+<style>
+:root{color-scheme:dark;--bg:#171526;--panel:#222039;--tile:#2b2845;--line:#494463;--ink:#faf5ff;--mute:#c5beda;--gold:#ffcf61;--hot:#f285b6;--dark:#241938}
+*,*::before,*::after{box-sizing:border-box}
+body{min-height:100vh;margin:0;display:grid;place-items:center;color:var(--ink);font-family:system-ui,sans-serif;background:radial-gradient(ellipse at 16% 5%,#38274d 0%,transparent 50%),radial-gradient(ellipse at 95% 90%,#2d2448 0%,transparent 45%),var(--bg)}
+main{width:min(100%,970px);padding:34px clamp(16px,4vw,46px)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:24px}
+.brand,.eyebrow,.caption,.key,.status,.footer{font:700 .72rem/1.25 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
+.brand{display:flex;align-items:center;gap:9px;color:var(--gold)}.brand i{display:inline-block;width:11px;height:11px;background:var(--gold);transform:rotate(45deg);border-radius:2px}.caption,.key,.footer{color:var(--mute)}
+.layout{display:grid;grid-template-columns:.85fr 1fr;gap:clamp(20px,5vw,46px);align-items:center}
+.eyebrow{color:var(--hot);margin:0 0 8px}
+h1{font-size:clamp(3.5rem,9vw,6.8rem);letter-spacing:-.09em;line-height:.83;font-weight:950;margin:0 0 18px}h1 span{color:var(--gold)}
+.lead{color:var(--mute);max-width:33ch;margin:0 0 18px;line-height:1.5}.lead b{color:var(--ink)}
+.rules{display:grid;gap:9px;margin:0 0 22px;font-size:.88rem;font-weight:650}.rules div{display:flex;align-items:center;gap:8px}.icon{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--gold);color:var(--dark);font:bold 1rem/1 system-ui}.icon.bad{background:var(--hot)}
+button{font:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid white;outline-offset:3px}button:disabled{cursor:default}
+#start{background:var(--gold);color:var(--dark);border:0;border-radius:11px;padding:12px 21px;font-weight:850;box-shadow:0 4px 0 #a97437}#start:not(:disabled):active{transform:translateY(2px);box-shadow:0 2px 0 #a97437}#start:disabled{background:#514960;color:#f0e9f9;box-shadow:none}
+.panel{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:21px;padding:clamp(12px,3vw,20px);box-shadow:0 17px 35px #130e2355}
+.hud{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:11px}.hud div{min-width:0;background:#1b192d;border:1px solid #393550;border-radius:10px;padding:7px 8px}.hud dt{font:700 .67rem/1.15 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}.hud dd{margin:3px 0 0;font:bold clamp(1.12rem,3.5vw,1.65rem)/1 ui-monospace,monospace;font-variant-numeric:tabular-nums}.hud div:first-child dd{color:var(--gold)}
+.meter{height:5px;border-radius:8px;background:#3c3557;overflow:hidden;margin-bottom:13px}.meter span{display:block;width:100%;height:100%;background:var(--gold);transform-origin:left}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pad{position:relative;border:1px solid var(--line);border-radius:13px;background:var(--tile);color:var(--mute);aspect-ratio:1.37/1;display:grid;place-items:center;padding:0;user-select:none}.pad[data-state="charge"]{background:var(--gold);border-color:#ffebaa;color:var(--dark);box-shadow:0 0 17px #ffbf4b50}.pad[data-state="bad"]{background:var(--hot);border-color:#ffbddb;color:var(--dark)}
+.pad .index{position:absolute;top:7px;left:9px;font:700 .73rem ui-monospace,monospace}.pad .glyph{font:bold clamp(1.2rem,4.6vw,2rem)/1 system-ui}.pad:active:not(:disabled){transform:scale(.96)}
+.status{min-height:1.9em;display:flex;align-items:center;margin:12px 0 0;color:var(--mute);letter-spacing:.055em}.status.good{color:var(--gold)}.status.bad{color:var(--hot)}.footer{margin:18px 0 0;text-align:right;font-size:.67rem;line-height:1.5}
+@media(max-width:660px){main{padding-top:18px;padding-bottom:18px}header{margin-bottom:15px}.layout{grid-template-columns:1fr;gap:17px}h1{font-size:3.5rem;margin-bottom:10px}.lead{margin-bottom:10px;max-width:none;font-size:.93rem}.rules{display:flex;flex-wrap:wrap;gap:8px 12px;margin-bottom:13px;font-size:.82rem}.pad{aspect-ratio:1.6/1}.footer{margin-top:9px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="brand"><i aria-hidden="true"></i> Arcade de bolsillo</span><span class="caption">30 s · 1 jugador</span></header>
+<div class="layout">
+<section aria-labelledby="title">
+<p class="eyebrow">01 / Prueba de reflejos</p>
+<h1 id="title">PULSO<span>30</span></h1>
+<p class="lead">Carga el reactor en <b>30 segundos</b>. Si encadenas aciertos, sumas más y el tablero acelera.</p>
+<div class="rules">
+<div><span class="icon" aria-hidden="true">◆</span> Carga: suma puntos</div>
+<div><span class="icon bad" aria-hidden="true">×</span> Falla: −40 y pierdes la racha</div>
+</div>
+<button id="start" type="button">Jugar 30 s <span aria-hidden="true">↗</span></button>
+</section>
+<section class="panel" aria-label="Reactor">
+<dl class="hud">
+<div><dt>Puntos</dt><dd id="score">0</dd></div>
+<div><dt>Tiempo</dt><dd id="time">30.0 s</dd></div>
+<div><dt>Récord</dt><dd id="best">0</dd></div>
+</dl>
+<div class="meter" aria-hidden="true"><span id="bar"></span></div>
+<div id="board" class="board" aria-label="Tablero del 1 al 9"></div>
+<p id="status" class="status" role="status">Reactor en espera</p>
+</section>
+</div>
+<p class="footer">Clic, toque o teclas 1–9 · Récord en este navegador</p>
+</main>
+<script>
+(() => {
+  "use strict";
+  const DURATION = 30000, RECORD = "pulso30-record-v1";
+  const find = id => document.getElementById(id);
+  const start = find("start"), scoreEl = find("score"), timeEl = find("time");
+  const bestEl = find("best"), bar = find("bar"), status = find("status");
+  let best = 0;
+  try { best = Math.max(0, Number(localStorage.getItem(RECORD)) || 0); } catch {}
+  bestEl.textContent = best;
+  let active = false, score = 0, streak = 0, hits = 0, charge = -1, bad = -1;
+  let deadline = 0, expires = 0, frame = 0;
+  const pads = Array.from({length:9}, (_,i) => {
+    const button = document.createElement("button");
+    button.type = "button"; button.className = "pad"; button.disabled = true;
+    button.setAttribute("aria-label", String(i+1));
+    const index = document.createElement("span"), glyph = document.createElement("span");
+    index.className = "index"; index.textContent = i+1; index.setAttribute("aria-hidden","true");
+    glyph.className = "glyph"; glyph.textContent = "·"; glyph.setAttribute("aria-hidden","true");
+    button.append(index,glyph); button.addEventListener("click", () => choose(i));
+    find("board").append(button);
+    return {button,glyph};
+  });
+  function tell(message, tone="") {
+    status.textContent = message;
+    status.className = "status" + (tone ? " " + tone : "");
+  }
+  function paint() {
+    pads.forEach(({button,glyph},i) => {
+      const state = i===charge ? "charge" : i===bad ? "bad" : "idle";
+      button.dataset.state = state;
+      button.setAttribute("aria-label", (i+1) + (state==="charge" ? ", carga" : state==="bad" ? ", falla" : ", vacío"));
+      glyph.textContent = state==="charge" ? "◆" : state==="bad" ? "×" : "·";
+    });
+  }
+  function next(now) {
+    const eligible = pads.map((_,i)=>i).filter(i=>i!==charge && i!==bad);
+    charge = eligible.splice(Math.floor(Math.random()*eligible.length),1)[0];
+    bad = eligible[Math.floor(Math.random()*eligible.length)];
+    expires = now + Math.max(570, 1550 - hits*33);
+    paint();
+  }
+  function finish() {
+    active=false; cancelAnimationFrame(frame);
+    timeEl.textContent="0.0 s"; bar.style.transform="scaleX(0)";
+    const newRecord=score>best;
+    if(newRecord) {
+      best=score; bestEl.textContent=best;
+      try { localStorage.setItem(RECORD,String(best)); } catch {}
+    }
+    charge=bad=-1; paint(); pads.forEach(({button})=>button.disabled=true);
+    start.disabled=false; start.textContent="Volver a jugar ↗";
+    tell((newRecord ? "¡Nuevo récord! " : "Fin de la ronda · ") + score + " puntos · " + hits + " aciertos", newRecord ? "good" : "");
+    start.focus({preventScroll:true});
+  }
+  function tick(now) {
+    if(!active) return;
+    const left=Math.max(0, deadline-now);
+    if(left<=0) { finish(); return; }
+    timeEl.textContent=(Math.ceil(left/100)/10).toFixed(1)+" s";
+    bar.style.transform="scaleX("+(left/DURATION)+")";
+    if(now>=expires) { streak=0; next(now); tell("Pulso perdido · racha reiniciada"); }
+    frame=requestAnimationFrame(tick);
+  }
+  function choose(i) {
+    if(!active) return;
+    const now=performance.now();
+    if(now>=deadline) { finish(); return; }
+    if(now>=expires) { streak=0; next(now); tell("Pulso perdido · racha reiniciada"); return; }
+    if(i===charge) {
+      hits++; streak++;
+      const gained=100+25*Math.min(streak-1,8);
+      score+=gained;
+      tell("+"+gained+" · Racha ×"+streak,"good");
+    } else if(i===bad) {
+      score=Math.max(0,score-40); streak=0;
+      tell("Falla · racha reiniciada","bad");
+    } else return;
+    scoreEl.textContent=score;
+    next(now);
+  }
+  start.addEventListener("click", () => {
+    if(active) return;
+    const now=performance.now();
+    active=true; score=streak=hits=0; deadline=now+DURATION;
+    scoreEl.textContent="0"; start.disabled=true; start.textContent="En juego";
+    pads.forEach(({button})=>button.disabled=false);
+    tell("¡Toca el rombo dorado!","good"); next(now); frame=requestAnimationFrame(tick);
+  });
+  document.addEventListener("keydown", event => {
+    if(!active || event.repeat || event.ctrlKey || event.altKey || event.metaKey || !/^[1-9]$/.test(event.key)) return;
+    event.preventDefault(); choose(Number(event.key)-1);
+  });
+})();
+</script>
+</body>
+</html>
